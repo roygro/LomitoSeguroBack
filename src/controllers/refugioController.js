@@ -5,6 +5,20 @@ const refugioController = {
     async getRefugios(req, res) {
         try {
             const refugios = await Refugio.findAll();
+            if (refugios.length === 0) {
+                // Simular un refugio si no hay ninguno
+                return res.json([{
+                    id: 999,
+                    nombre: 'Refugio Esperanza (Simulado)',
+                    direccion: 'Calle Falsa 123',
+                    telefono: '555-1234',
+                    horarios: 'Lunes a Domingo 9am - 6pm',
+                    video_url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+                    logo_url: '',
+                    latitud: 21.1619, // Coordenadas ejemplo (León, Gto)
+                    longitud: -101.671
+                }]);
+            }
             res.json(refugios);
         } catch (error) {
             console.error('Error obteniendo refugios:', error);

@@ -39,6 +39,20 @@ const reporteController = {
             const mascotaId = req.params.mascotaId;
 
             const reportes = await ReporteVista.findByMascota(mascotaId);
+            if (reportes.length === 0) {
+                // Simulación si no hay reportes
+                return res.json([{
+                    id: 999,
+                    mascota_id: mascotaId,
+                    reportado_por_id: 1,
+                    latitud: 21.1619,
+                    longitud: -101.671,
+                    direccion: 'Av. Paseo de los Insurgentes (Simulado)',
+                    timestamp: new Date().toISOString(),
+                    confirmado: false,
+                    reportado_por_nombre: 'Usuario Simulado'
+                }]);
+            }
             res.json(reportes);
 
         } catch (error) {
