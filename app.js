@@ -2,6 +2,9 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 
+
+app.use('/public', express.static(path.join(__dirname, '../public')));
+
 const app = express();
 const port = process.env.PORT || 3000;
 
