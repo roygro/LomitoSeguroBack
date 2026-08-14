@@ -36,13 +36,31 @@ class ReporteVista {
         return result.rows[0] || null;
     }
 
-    // Confirmar reporte
-    static async confirmar(id) {
+    // Confirmar reporte, guardando el número de contacto de quien confirma
+    // (para que el dueño pueda pedirle más información)
+    static async confirmar(id, contacto) {
         const result = await pool.query(
-            'UPDATE reportes_vista SET confirmado = true WHERE id = $1 RETURNING *',
-            [id]
+            'UPDATE reportes_vista SET confirmado = true, contacto_confirmacion = $2 WHERE id = $1 RETURNING *',
+            [id, contacto]
         );
         return result.rows[0] || null;
+    }
+
+    // ✅ Usado por la TV: crea el reporte YA confirmado con el contacto de
+    // quien avistó a la mascota, en un solo paso. No depende de que exista
+    // un reporte previo (el mural puede mostrar un reporte "simulado" con
+    // id falso cuando aún no hay ninguno real, y confirmar contra ese id
+    // fallaba en silencio).
+    static async crearYConfirmar(data) {
+        const { mascota_id, reportado_por_id, latitud, longitud, direccion, contacto } = data;
+        const result = await pool.query(
+            `INSERT INTO reportes_vista
+             (mascota_id, reportado_por_id, latitud, longitud, direccion, confirmado, contacto_confirmacion)
+             VALUES ($1, $2, $3, $4, $5, true, $6)
+             RETURNING *`,
+            [mascota_id, reportado_por_id, latitud, longitud, direccion, contacto]
+        );
+        return result.rows[0];
     }
 }
 
